@@ -195,6 +195,9 @@ fn start_screensaver_monitor_task() -> JoinHandle<()> {
                 if let Ok(mut d) = DEV_MANAGER.lock() {
                     d.add_idle_watch(&proxy_idle);
                 }
+            } else {
+                // process() fails instantly while the session bus is broken; without a pause this spins a core at 100%.
+                thread::sleep(time::Duration::from_millis(1000));
             }
         }
 
